@@ -11,9 +11,9 @@ import {
   Copy,
   ExternalLink,
   Link2,
-  Scale,
 } from "lucide-react";
 import type { DocumentStatus, LegalSourceArticle } from "@/lib/types";
+import { BaolexMark } from "./BaolexBrand";
 import { JurisdictionBadge } from "./JurisdictionBadge";
 
 interface SourcesPanelProps {
@@ -83,27 +83,27 @@ export function SourcesPanel({
   };
 
   return (
-    <aside className="flex h-full flex-col border-l border-slate-200 bg-slate-50/80">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3.5">
+    <aside className="flex h-full flex-col border-l border-[#E5D8C3] bg-[#F7F1E7]">
+      <div className="flex items-center justify-between border-b border-[#E5D8C3] bg-[#FCF9F4] px-4 py-3.5">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-emerald-700" />
-          <h2 className="text-sm font-semibold text-slate-900">
+          <BookOpen className="h-4 w-4 text-[#B47C1A]" />
+          <h2 className="font-serif text-sm font-bold text-[#261409]">
             Sources &amp; Passages officiels
           </h2>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+        <span className="rounded-full border border-[#E5D8C3] bg-white px-2.5 py-0.5 text-xs font-medium text-[#5C4330]">
           {sources.length} extrait{sources.length > 1 ? "s" : ""}
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
         {sources.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-6 text-center">
-            <Scale className="h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-sm font-medium text-slate-700">
+          <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#DFD0B8] bg-[#FCF9F4]/80 p-6 text-center">
+            <BaolexMark size="lg" />
+            <p className="mt-4 font-serif text-sm font-bold text-[#261409]">
               Aucune source affichée pour le moment
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#7A614B]">
               Chaque réponse Baolex affiche ici les passages exacts issus du
               corpus contrôlé (Actes uniformes OHADA, Code du travail togolais,
               convention collective), leur statut et leur origine.
@@ -133,14 +133,14 @@ export function SourcesPanel({
                   }}
                   className={`rounded-xl border bg-white transition-all ${
                     isActive
-                      ? "border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-[#C68B22] shadow-md ring-2 ring-[#E6B852]/30"
+                      : "border-[#E5D8C3] hover:border-[#D49B35]/60"
                   }`}
                 >
                   <div className="p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-slate-900 px-1.5 text-xs font-bold text-white">
+                        <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-[#261409] px-1.5 text-xs font-bold text-[#F5D284]">
                           {src.sourceTag}
                         </span>
                         <JurisdictionBadge jurisdiction={src.jurisdiction} compact />
@@ -150,8 +150,8 @@ export function SourcesPanel({
                           {statusBadge.label}
                         </span>
                         {isCited ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
-                            <CheckCircle2 className="h-3 w-3" />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#FDF5E3] px-1.5 py-0.5 text-[10px] font-medium text-[#8A5A10]">
+                            <CheckCircle2 className="h-3 w-3 text-[#C68B22]" />
                             Cité
                           </span>
                         ) : (
@@ -243,7 +243,7 @@ export function SourcesPanel({
                         <button
                           type="button"
                           onClick={() => toggleExpand(src.sourceTag)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9E6A11] hover:text-[#7C4F0D]"
                         >
                           {isExpanded ? (
                             <>

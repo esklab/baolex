@@ -129,14 +129,14 @@ export function AccountPanel() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <Loader2 className="h-5 w-5 animate-spin text-emerald-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F5EEE2]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#C68B22]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 px-4 py-8">
+    <div className="min-h-screen bg-[#F5EEE2] px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between">
           <Link

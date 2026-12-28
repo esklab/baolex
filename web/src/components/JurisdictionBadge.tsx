@@ -2,19 +2,19 @@ import type { Jurisdiction } from "@/lib/types";
 
 const BADGE_STYLES: Record<Jurisdiction, { bg: string; label: string }> = {
   TOGO: {
-    bg: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    bg: "bg-[#EEF4EE] text-[#1F4D2E] border-[#C6DBC8]",
     label: "Droit Togolais",
   },
   OHADA: {
-    bg: "bg-amber-50 text-amber-900 border-amber-200",
+    bg: "bg-[#FDF5E3] text-[#8A5A10] border-[#E4C786]",
     label: "OHADA",
   },
   UEMOA: {
-    bg: "bg-sky-50 text-sky-900 border-sky-200",
+    bg: "bg-[#EEF3F8] text-[#1E4466] border-[#C5D6E8]",
     label: "UEMOA",
   },
   CEDEAO: {
-    bg: "bg-violet-50 text-violet-900 border-violet-200",
+    bg: "bg-[#F5EFF8] text-[#4E2C66] border-[#DAC6E6]",
     label: "CEDEAO",
   },
 };

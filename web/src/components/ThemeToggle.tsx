@@ -26,11 +26,15 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-      title={dark ? "Passer au thème clair" : "Passer au thème sombre"}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5D8C3] bg-white text-[#5C4330] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3] hover:text-[#261409]"
+      title={dark ? "Passer au thème Ivoire" : "Passer au thème Ébène"}
       aria-label="Basculer le thème clair/sombre"
     >
-      {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+      {dark ? (
+        <Sun className="h-3.5 w-3.5 text-[#D49B35]" />
+      ) : (
+        <Moon className="h-3.5 w-3.5" />
+      )}
     </button>
   );
 }

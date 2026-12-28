@@ -19,6 +19,7 @@ import {
   formatSourcedAnswerForCopy,
 } from "@/lib/export-answer";
 import type { LegalSourceArticle } from "@/lib/types";
+import { BaolexMark } from "./BaolexBrand";
 
 export interface UiChatMessage {
   id: string;
@@ -53,7 +54,7 @@ function renderInlineTokens(
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-slate-900">
+        <strong key={idx} className="font-semibold text-[#261409]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -70,7 +71,7 @@ function renderInlineTokens(
             e.stopPropagation();
             onClickSourceTag(tag);
           }}
-          className="mx-0.5 inline-flex -translate-y-0.5 items-center rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-900 transition-colors hover:bg-emerald-600 hover:text-white"
+          className="mx-0.5 inline-flex -translate-y-0.5 items-center rounded border border-[#D49B35]/40 bg-[#FDF5E3] px-1.5 py-0.5 text-[11px] font-bold text-[#8A5A10] transition-colors hover:bg-[#C68B22] hover:text-white"
           title={`Afficher la source officielle ${tag}`}
         >
           {tag}
@@ -104,10 +105,10 @@ export function ChatMessageBubble({
     return (
       <div className="flex justify-end">
         <div className="flex max-w-2xl items-start gap-2.5">
-          <div className="rounded-2xl rounded-tr-sm bg-slate-900 px-4 py-3 text-sm leading-relaxed text-white shadow-sm">
+          <div className="rounded-2xl rounded-tr-sm bg-[#261409] px-4 py-3 text-sm leading-relaxed text-[#FCF9F4] shadow-sm">
             <p className="whitespace-pre-line">{message.content}</p>
           </div>
-          <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-700">
+          <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DFD0B8] bg-[#F5EEE2] text-[#4A3321]">
             <User className="h-4 w-4" />
           </div>
         </div>
@@ -169,34 +170,37 @@ export function ChatMessageBubble({
       onClick={onSelectMessage}
       className={`cursor-pointer rounded-2xl border bg-white p-5 transition-all ${
         isSelectedForSources
-          ? "border-emerald-300 shadow-sm ring-1 ring-emerald-200"
-          : "border-slate-200 hover:border-slate-300"
+          ? "border-[#D49B35] shadow-sm ring-1 ring-[#E6B852]/40"
+          : "border-[#E5D8C3] hover:border-[#D49B35]/60"
       }`}
     >
       {/* En-tête de traçabilité anti-hallucination */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-        {message.isStreaming ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-700" />
-            Rédaction sourcée en flux…
-          </span>
-        ) : message.grounded ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Réponse sourcée ({citedTags.length} référence
-            {citedTags.length > 1 ? "s" : ""})
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">
-            <AlertTriangle className="h-3.5 w-3.5" />
-            Non couvert par le corpus indexé
-          </span>
-        )}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6D8] pb-2.5">
+        <div className="flex items-center gap-2">
+          <BaolexMark size="xs" animated={Boolean(message.isStreaming)} />
+          {message.isStreaming ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF5E3] px-2.5 py-1 text-xs font-medium text-[#8A5A10]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C68B22]" />
+              Rédaction sourcée en flux…
+            </span>
+          ) : message.grounded ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D49B35]/35 bg-[#FDF5E3] px-2.5 py-1 text-xs font-medium text-[#7C4F0D]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#C68B22]" />
+              Réponse sourcée ({citedTags.length} référence
+              {citedTags.length > 1 ? "s" : ""})
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Non couvert par le corpus indexé
+            </span>
+          )}
+        </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+        <div className="flex items-center gap-2 text-[11px] text-[#7A614B]">
           {sources.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-slate-600">
-              <BookMarked className="h-3.5 w-3.5 text-emerald-700" />
+            <span className="inline-flex items-center gap-1 text-[#4A3321]">
+              <BookMarked className="h-3.5 w-3.5 text-[#B47C1A]" />
               {sources.length} passage{sources.length > 1 ? "s" : ""}
             </span>
           )}
@@ -213,7 +217,7 @@ export function ChatMessageBubble({
       </div>
 
       {/* Corps structuré de la réponse */}
-      <div className="space-y-3 text-sm leading-relaxed text-slate-700">
+      <div className="space-y-3 text-sm leading-relaxed text-[#4A3321]">
         {paragraphs.map((para, pIdx) => {
           const lines = para.split("\n");
           const isList =
@@ -262,9 +266,9 @@ export function ChatMessageBubble({
                       onSelectMessage();
                       onClickSourceTag(tag);
                     }}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-900"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#E5D8C3] bg-[#FCF9F4] px-2 py-0.5 text-[11px] font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3] hover:text-[#261409]"
                   >
-                    <span className="font-bold text-emerald-800">{tag}</span>
+                    <span className="font-bold text-[#9E6A11]">{tag}</span>
                     {src && (
                       <span className="max-w-[200px] truncate">
                         {src.shortTitle} · {src.articleLabel}
@@ -367,7 +371,7 @@ export function ChatMessageBubble({
                       citedTags
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D49B35]/50 bg-[#FDF5E3] px-2 py-1 text-[11px] font-medium text-[#8A5A10] hover:bg-[#F7E7C0]"
                 >
                   <FileDown className="h-3 w-3" />
                   PDF

@@ -90,23 +90,29 @@ export function exportSourcedAnswerToPdf(
   <meta charset="utf-8" />
   <title>Baolex — Note juridique sourcée</title>
   <style>
-    body { font-family: Georgia, "Times New Roman", serif; color: #0f172a; margin: 36px; line-height: 1.55; font-size: 13px; }
-    .header { border-bottom: 2px solid #065f46; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; }
-    .brand { font-family: system-ui, sans-serif; font-size: 18px; font-weight: 800; color: #065f46; }
-    .meta { font-family: system-ui, sans-serif; font-size: 11px; color: #475569; }
-    h2 { font-family: system-ui, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #065f46; margin-top: 22px; }
-    .question { background: #f8fafc; border-left: 3px solid #0f172a; padding: 10px 14px; font-weight: 600; }
+    body { font-family: Georgia, "Times New Roman", serif; color: #261409; background: #fff; margin: 36px; line-height: 1.55; font-size: 13px; }
+    .header { border-bottom: 2px solid #C68B22; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; object-fit: contain; }
+    .brand { font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #261409; letter-spacing: -0.02em; }
+    .brand span { color: #C68B22; }
+    .meta { font-family: system-ui, sans-serif; font-size: 11px; color: #7A614B; }
+    h2 { font-family: system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #9E6A11; margin-top: 22px; }
+    .question { background: #FCF9F4; border-left: 3px solid #C68B22; padding: 10px 14px; font-weight: 600; color: #261409; }
     .answer { white-space: pre-line; margin-top: 8px; }
-    .src { border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-top: 10px; page-break-inside: avoid; }
-    .src-head { font-family: system-ui, sans-serif; font-size: 11px; color: #0f172a; margin-bottom: 6px; }
-    .src-body { font-size: 12px; color: #334155; }
-    .disclaimer { margin-top: 28px; border-top: 1px solid #cbd5e1; padding-top: 10px; font-family: system-ui, sans-serif; font-size: 10px; color: #64748b; }
+    .src { border: 1px solid #E5D8C3; border-radius: 6px; padding: 10px 12px; margin-top: 10px; page-break-inside: avoid; background: #FCF9F4; }
+    .src-head { font-family: system-ui, sans-serif; font-size: 11px; color: #261409; margin-bottom: 6px; }
+    .src-body { font-size: 12px; color: #4A3321; }
+    .disclaimer { margin-top: 28px; border-top: 1px solid #E5D8C3; padding-top: 10px; font-family: system-ui, sans-serif; font-size: 10px; color: #7A614B; }
   </style>
 </head>
 <body>
   <div class="header">
-    <div class="brand">BAOLEX — Recherche juridique sourcée</div>
-    <div class="meta">OHADA &amp; Droit togolais · ${new Date().toLocaleDateString("fr-FR")}</div>
+    <div class="brand-wrap">
+      <img class="brand-mark" src="/brand/baolex-mark.png" alt="Baolex" />
+      <div class="brand">Baole<span>x</span></div>
+    </div>
+    <div class="meta">Recherche juridique sourcée · OHADA &amp; Droit togolais · ${new Date().toLocaleDateString("fr-FR")}</div>
   </div>
   <h2>Question posée</h2>
   <div class="question">${escapeHtml(question)}</div>

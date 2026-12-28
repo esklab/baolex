@@ -16,7 +16,6 @@ import {
   Lock,
   LogOut,
   Power,
-  Scale,
   ShieldAlert,
   Trash2,
   Upload,
@@ -31,6 +30,7 @@ import {
   type Jurisdiction,
   type LegalDomain,
 } from "@/lib/types";
+import { BaolexBrand, BaolexHeroLogo } from "./BaolexBrand";
 import { JurisdictionBadge } from "./JurisdictionBadge";
 
 interface IndexedDocumentSummary {
@@ -453,9 +453,9 @@ export function AdminCorpusStudio() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="flex items-center gap-2 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F5EEE2]">
+        <div className="flex items-center gap-2 text-sm text-[#5C4330]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#C68B22]" />
           Vérification de la session administrateur Baolex…
         </div>
       </div>
@@ -464,22 +464,24 @@ export function AdminCorpusStudio() {
 
   if (!accessToken) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5EEE2] px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-[#E5D8C3] bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Lock className="h-5 w-5" />
-            </div>
+            <BaolexBrand href="/" size="sm" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#7A614B] hover:text-[#261409]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Retour à Baolex
             </Link>
           </div>
 
-          <h1 className="mt-5 text-xl font-bold text-slate-900">
+          <div className="mt-5 flex justify-center">
+            <BaolexHeroLogo className="h-24" />
+          </div>
+
+          <h1 className="mt-5 font-serif text-xl font-bold text-[#261409]">
             Baolex Admin — Registre &amp; Corpus
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
@@ -575,28 +577,21 @@ export function AdminCorpusStudio() {
     .reduce((sum, d) => sum + Number(d.article_count), 0);
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen bg-[#F5EEE2]">
+      <header className="border-b border-[#E5D8C3] bg-[#FCF9F4] px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Scale className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-sm font-bold text-slate-900 sm:text-base">
-                Baolex Admin — Corpus &amp; Registre des sources (F15 / F17)
-              </h1>
-              <p className="text-[11px] text-slate-500">
-                <strong>{adminEmail}</strong> · {documents.length} document(s) ·{" "}
-                {activePassagesCount} passage(s) actif(s)
-              </p>
-            </div>
+            <BaolexBrand
+              href="/"
+              size="sm"
+              subtitle={`Admin · ${adminEmail ?? ""} · ${documents.length} document(s) · ${activePassagesCount} passage(s) actif(s)`}
+            />
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-3 py-1.5 text-xs font-medium text-[#4A3321] hover:border-[#C68B22] hover:bg-[#FDF5E3]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Chat Baolex
@@ -604,7 +599,7 @@ export function AdminCorpusStudio() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-red-700"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-3 py-1.5 text-xs font-medium text-[#4A3321] hover:bg-red-50 hover:text-red-700"
             >
               <LogOut className="h-3.5 w-3.5" />
               Déconnexion

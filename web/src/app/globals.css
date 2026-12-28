@@ -1,40 +1,100 @@
 @import "tailwindcss";
 
-/* Thème sombre léger piloté par la classe .dark sur <html> (Section 6) */
+@theme inline {
+  --font-sans: var(--font-baolex-sans), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-baolex-serif), Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --baolex-ivory: #fcf9f4;
+  --baolex-parchment: #f5eee2;
+  --baolex-border: #e5d8c3;
+  --baolex-ebony: #261409;
+  --baolex-espresso: #4a3321;
+  --baolex-muted: #7a614b;
+  --baolex-gold: #c68b22;
+  --baolex-gold-dark: #996712;
+  --baolex-gold-light: #e6b852;
+}
+
+/* Halo doré discret inspiré des circuits IA du tronc Baolex pendant la génération en flux */
+@keyframes baolex-gold-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(198, 139, 34, 0.32), 0 2px 8px rgba(38, 20, 9, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(230, 184, 82, 0.14), 0 2px 14px rgba(198, 139, 34, 0.35);
+  }
+}
+
+.baolex-gold-pulse {
+  animation: baolex-gold-pulse 2.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Thème sombre « Ébène & Or Baolex » piloté par la classe .dark sur <html>
+   ========================================================================== */
 html.dark body {
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: #140c07;
+  color: #f8f0e3;
 }
 
 html.dark .bg-white,
+html.dark .bg-white\/90,
 html.dark .bg-white\/85,
-html.dark .bg-white\/80 {
-  background-color: #1e293b;
+html.dark .bg-white\/80,
+html.dark .bg-\[\#FCF9F4\],
+html.dark .bg-\[\#FCF9F4\]\/90,
+html.dark .bg-\[\#FCF9F4\]\/85 {
+  background-color: #1e130b;
 }
 
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/80,
-html.dark .bg-slate-100 {
-  background-color: #0f172a;
+html.dark .bg-slate-100,
+html.dark .bg-\[\#F7F1E7\],
+html.dark .bg-\[\#F7F1E7\]\/80,
+html.dark .bg-\[\#F5EEE2\],
+html.dark .bg-\[\#F4ECE0\] {
+  background-color: #140c07;
 }
 
 html.dark .border-slate-200,
 html.dark .border-slate-300,
-html.dark .border-slate-100 {
-  border-color: #334155;
+html.dark .border-slate-100,
+html.dark .border-\[\#E6DAC7\],
+html.dark .border-\[\#E5D8C3\],
+html.dark .border-\[\#DFD0B8\],
+html.dark .border-\[\#EFE6D8\] {
+  border-color: #3a2618;
 }
 
 html.dark .text-slate-900,
-html.dark .text-slate-800 {
-  color: #f8fafc;
+html.dark .text-slate-800,
+html.dark .text-\[\#261409\],
+html.dark .text-\[\#331C0E\] {
+  color: #fbf5ea;
 }
 
 html.dark .text-slate-700,
-html.dark .text-slate-600 {
-  color: #cbd5e1;
+html.dark .text-slate-600,
+html.dark .text-\[\#4A3321\],
+html.dark .text-\[\#5C4330\] {
+  color: #dfd0bc;
 }
 
 html.dark .text-slate-500,
-html.dark .text-slate-400 {
-  color: #94a3b8;
+html.dark .text-slate-400,
+html.dark .text-\[\#7A614B\],
+html.dark .text-\[\#8C735B\] {
+  color: #b49b82;
+}
+
+/* Préserve le médaillon ivoire lumineux autour du baobab en mode sombre pour un contraste impeccable */
+html.dark .baolex-mark-medallion,
+html.dark .baolex-hero-crest {
+  background-color: #fcf9f4;
+  border-color: rgba(230, 184, 82, 0.55);
+  box-shadow: 0 4px 20px rgba(230, 184, 82, 0.14);
 }

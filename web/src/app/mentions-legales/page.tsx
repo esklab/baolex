@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { BaolexBrand } from "@/components/BaolexBrand";
 
 export const metadata: Metadata = {
   title: "Mentions légales, CGU & Confidentialité — Baolex",
@@ -10,22 +11,25 @@ export const metadata: Metadata = {
 
 export default function MentionsLegalesPage() {
   return (
-    <div className="min-h-screen bg-slate-100 px-4 py-10">
+    <div className="min-h-screen bg-[#F5EEE2] px-4 py-10">
       <div className="mx-auto max-w-3xl space-y-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Retour à Baolex
-        </Link>
+        <div className="flex items-center justify-between">
+          <BaolexBrand href="/" size="sm" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C4330] hover:text-[#261409]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Retour à Baolex
+          </Link>
+        </div>
 
-        <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm text-sm leading-relaxed text-slate-700">
+        <article className="space-y-6 rounded-2xl border border-[#E5D8C3] bg-white p-8 text-sm leading-relaxed text-[#4A3321] shadow-sm">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="font-serif text-2xl font-bold text-[#261409]">
               Conditions d&apos;utilisation &amp; Confidentialité
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#7A614B]">
               Baolex — Version 1.0 · Décembre 2026
             </p>
           </div>

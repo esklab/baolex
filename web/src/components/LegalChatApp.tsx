@@ -13,7 +13,6 @@ import {
   MessageSquare,
   Pencil,
   Plus,
-  Scale,
   Search,
   Send,
   Shield,
@@ -30,6 +29,7 @@ import {
   type LegalDomain,
   type LegalSourceArticle,
 } from "@/lib/types";
+import { BaolexBrand, BaolexHeroLogo } from "./BaolexBrand";
 import { ChatMessageBubble, type UiChatMessage } from "./ChatMessageBubble";
 import { SourcesPanel } from "./SourcesPanel";
 import { ThemeToggle } from "./ThemeToggle";
@@ -407,45 +407,35 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#F5EEE2]">
       {/* F10 — Bandeau permanent d'avertissement */}
-      <div className="flex shrink-0 items-center justify-center gap-2 bg-slate-900 px-4 py-1.5 text-center text-[11px] text-slate-200">
-        <Info className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+      <div className="flex shrink-0 items-center justify-center gap-2 bg-[#261409] px-4 py-1.5 text-center text-[11px] text-[#EFE3CE]">
+        <Info className="h-3.5 w-3.5 shrink-0 text-[#E6B852]" />
         <span>
-          <strong>Baolex</strong> est un outil d&apos;aide à la recherche juridique
-          (OHADA &amp; droit togolais) fondé sur un corpus contrôlé — il ne
-          remplace pas un avocat.
+          <strong className="font-serif text-[#FCF9F4]">Baolex</strong> est un outil
+          d&apos;aide à la recherche juridique (OHADA &amp; droit togolais) fondé
+          sur un corpus contrôlé — il ne remplace pas un avocat.
         </span>
       </div>
 
       {/* Barre supérieure Baolex */}
-      <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <header className="flex shrink-0 items-center justify-between border-b border-[#E5D8C3] bg-[#FCF9F4] px-4 py-2.5 sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setHistoryOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5D8C3] bg-white text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3]"
             title="Historique des conversations (F5)"
           >
             <History className="h-4 w-4" />
           </button>
 
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-sm">
-            <Scale className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
-                Baolex
-              </h1>
-              <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                MVP v1.0
-              </span>
-            </div>
-            <p className="hidden text-[11px] text-slate-500 sm:block">
-              IA juridique sourcée · OHADA &amp; Droit togolais
-            </p>
-          </div>
+          <BaolexBrand
+            size="md"
+            showBadge
+            animated={isLoading}
+            subtitle="IA juridique sourcée · OHADA & Droit togolais"
+          />
         </div>
 
         <div className="flex items-center gap-2">
@@ -453,13 +443,13 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
             <div
               className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium xl:inline-flex ${
                 health.supabaseConnected && health.hasGeminiKey
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-amber-200 bg-amber-50 text-amber-800"
+                  ? "border-[#D49B35]/40 bg-[#FDF5E3] text-[#7C4F0D]"
+                  : "border-amber-200 bg-amber-50 text-amber-900"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  health.supabaseConnected ? "bg-emerald-500" : "bg-amber-500"
+                  health.supabaseConnected ? "bg-[#C68B22]" : "bg-amber-500"
                 }`}
               />
               {health.supabaseConnected
@@ -471,7 +461,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
           {quota && (
             <Link
               href="/tarifs"
-              className="hidden items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-400 xl:inline-flex"
+              className="hidden items-center gap-1 rounded-full border border-[#E5D8C3] bg-white px-2.5 py-1 text-[11px] font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] xl:inline-flex"
               title={`Plan actif : ${quota.planName}`}
             >
               {quota.remaining}/{quota.dailyLimit} q. restantes
@@ -480,24 +470,24 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
 
           <Link
             href="/verifier"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3]"
           >
-            <FileSearch className="h-3.5 w-3.5 text-emerald-700" />
+            <FileSearch className="h-3.5 w-3.5 text-[#B47C1A]" />
             <span className="hidden md:inline">Vérifier doc</span>
           </Link>
 
           <Link
             href="/recherche"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3]"
           >
-            <Search className="h-3.5 w-3.5 text-emerald-700" />
+            <Search className="h-3.5 w-3.5 text-[#B47C1A]" />
             <span className="hidden sm:inline">Textes</span>
           </Link>
 
           <button
             type="button"
             onClick={handleNewConversation}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3]"
             title="Nouvelle conversation"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -508,24 +498,24 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
           <button
             type="button"
             onClick={() => setMobileSourcesOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 lg:hidden"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A3321] hover:bg-[#FDF5E3] lg:hidden"
           >
-            <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
+            <BookOpen className="h-3.5 w-3.5 text-[#B47C1A]" />
             ({activeAssistantMessage?.sources?.length ?? 0})
           </button>
 
           {accessToken ? (
             <Link
               href="/compte"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5D8C3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4A3321] transition-colors hover:border-[#C68B22] hover:bg-[#FDF5E3]"
             >
-              <UserCircle className="h-3.5 w-3.5 text-emerald-700" />
+              <UserCircle className="h-3.5 w-3.5 text-[#B47C1A]" />
               <span className="hidden md:inline">Compte</span>
             </Link>
           ) : (
             <Link
               href="/connexion"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#C68B22] to-[#A66F12] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Connexion</span>
@@ -534,10 +524,10 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
 
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#261409] px-2.5 py-1.5 text-xs font-medium text-[#F5E6CA] transition-colors hover:bg-[#3B2110]"
             title="Espace Administrateur"
           >
-            <Shield className="h-3.5 w-3.5" />
+            <Shield className="h-3.5 w-3.5 text-[#E6B852]" />
           </Link>
         </div>
       </header>
@@ -546,15 +536,15 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Tiroir / Panneau latéral gauche : Historique F5 */}
         {historyOpen && (
-          <aside className="flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+          <aside className="flex w-72 shrink-0 flex-col border-r border-[#E5D8C3] bg-[#FCF9F4]">
+            <div className="flex items-center justify-between border-b border-[#E5D8C3] px-4 py-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#7A614B]">
                 Historique (F5)
               </span>
               <button
                 type="button"
                 onClick={() => setHistoryOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1 text-[#7A614B] hover:bg-[#F5EEE2] hover:text-[#261409]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -562,8 +552,8 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
 
             <div className="flex-1 overflow-y-auto p-3">
               {!accessToken ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                  <p className="font-medium text-slate-700">
+                <div className="rounded-xl border border-dashed border-[#DFD0B8] bg-[#F7F1E7] p-4 text-center text-xs text-[#7A614B]">
+                  <p className="font-medium text-[#261409]">
                     Connectez-vous pour conserver votre historique
                   </p>
                   <p className="mt-1 text-[11px]">
@@ -572,7 +562,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                   </p>
                 </div>
               ) : conversations.length === 0 ? (
-                <p className="px-2 py-4 text-center text-xs text-slate-400">
+                <p className="px-2 py-4 text-center text-xs text-[#8C735B]">
                   Aucune conversation enregistrée pour le moment.
                 </p>
               ) : (
@@ -582,8 +572,8 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                       key={conv.id}
                       className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-xs transition-colors ${
                         activeConversationId === conv.id
-                          ? "bg-emerald-50 text-emerald-900"
-                          : "text-slate-700 hover:bg-slate-100"
+                          ? "bg-[#FDF5E3] text-[#7C4F0D]"
+                          : "text-[#4A3321] hover:bg-[#F5EEE2]"
                       }`}
                     >
                       {renamingId === conv.id ? (
@@ -599,7 +589,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                             }
                             if (e.key === "Escape") setRenamingId(null);
                           }}
-                          className="flex-1 rounded border border-emerald-400 bg-white px-2 py-0.5 text-xs focus:outline-none"
+                          className="flex-1 rounded border border-[#C68B22] bg-white px-2 py-0.5 text-xs focus:outline-none"
                         />
                       ) : (
                         <button
@@ -607,7 +597,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                           onClick={() => void handleOpenConversation(conv.id)}
                           className="flex min-w-0 flex-1 items-center gap-2 text-left"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[#B47C1A]" />
                           <span className="truncate">{conv.title}</span>
                         </button>
                       )}
@@ -619,7 +609,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                             setRenamingId(conv.id);
                             setRenameDraft(conv.title);
                           }}
-                          className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700"
+                          className="rounded p-1 text-[#7A614B] hover:bg-white hover:text-[#261409]"
                           title="Renommer"
                         >
                           <Pencil className="h-3 w-3" />
@@ -627,7 +617,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                         <button
                           type="button"
                           onClick={() => void handleDeleteConversation(conv.id)}
-                          className="rounded p-1 text-slate-400 hover:bg-white hover:text-red-600"
+                          className="rounded p-1 text-[#7A614B] hover:bg-white hover:text-red-600"
                           title="Supprimer"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -643,19 +633,19 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
 
         {/* Zone principale Chat + Panneau sources */}
         <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_430px]">
-          <section className="flex min-h-0 flex-col bg-slate-50">
+          <section className="flex min-h-0 flex-col bg-[#F7F1E7]">
             {/* Barre de filtres */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white/85 px-4 py-2.5 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5D8C3] bg-[#FCF9F4]/90 px-4 py-2.5 sm:px-6">
               <div className="flex flex-wrap items-center gap-1.5">
                 {DOMAIN_FILTERS.map((d) => (
                   <button
                     key={d.id}
                     type="button"
                     onClick={() => setSelectedDomain(d.id)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                       selectedDomain === d.id
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        ? "bg-[#261409] text-[#FCF9F4] shadow-sm"
+                        : "bg-[#F5EEE2] text-[#5C4330] hover:bg-[#EAE0CE]"
                     }`}
                   >
                     {d.label}
@@ -673,8 +663,8 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                       onClick={() => toggleJurisdiction(jur)}
                       className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
                         active
-                          ? "bg-emerald-700 text-white"
-                          : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                          ? "bg-[#C68B22] text-white"
+                          : "bg-[#F5EEE2] text-[#7A614B] hover:bg-[#EAE0CE]"
                       }`}
                     >
                       {jur}
@@ -688,19 +678,24 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
             <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
               <div className="mx-auto max-w-3xl space-y-5">
                 {messages.length === 0 ? (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Streaming sourcé · Corpus contrôlé &amp; Registre F15
+                  <div className="rounded-2xl border border-[#E5D8C3] bg-white p-6 shadow-sm sm:p-8">
+                    <div className="flex flex-col items-center text-center">
+                      <BaolexHeroLogo className="h-28 sm:h-36" />
+
+                      <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#D49B35]/35 bg-[#FDF5E3] px-3 py-1 text-xs font-medium text-[#8A5A10]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#C68B22]" />
+                        Sagesse juridique &amp; IA sourcée · Registre F15
+                      </div>
+
+                      <h2 className="mt-4 font-serif text-xl font-bold text-[#261409] sm:text-2xl">
+                        Interrogez le droit OHADA et le droit du travail togolais
+                      </h2>
+                      <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5C4330]">
+                        Baolex répond en continu à partir des passages officiels
+                        indexés, cite chaque article et son statut, et refuse
+                        d&apos;extrapoler hors corpus.
+                      </p>
                     </div>
-                    <h2 className="mt-4 text-xl font-semibold text-slate-900">
-                      Interrogez le droit OHADA et le droit du travail togolais
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      Baolex répond en continu à partir des passages officiels
-                      indexés, cite chaque article et son statut, et refuse
-                      d&apos;extrapoler hors corpus.
-                    </p>
 
                     <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {STARTER_QUESTIONS.map((q) => (
@@ -708,7 +703,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                           key={q}
                           type="button"
                           onClick={() => void submitQuestion(q)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs leading-relaxed text-slate-700 transition-all hover:border-emerald-400 hover:bg-emerald-50/50 hover:text-slate-900"
+                          className="rounded-xl border border-[#E5D8C3] bg-[#FCF9F4] p-3.5 text-left text-xs leading-relaxed text-[#4A3321] transition-all hover:border-[#C68B22] hover:bg-[#FDF5E3] hover:text-[#261409] hover:shadow-xs"
                         >
                           {q}
                         </button>
@@ -749,7 +744,7 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
             </div>
 
             {/* Zone de saisie */}
-            <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3.5 sm:px-6">
+            <div className="shrink-0 border-t border-[#E5D8C3] bg-[#FCF9F4] px-4 py-3.5 sm:px-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -757,20 +752,20 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                 }}
                 className="mx-auto max-w-3xl"
               >
-                <div className="flex items-end gap-2 rounded-2xl border border-slate-300 bg-slate-50 p-2 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/15">
+                <div className="flex items-end gap-2 rounded-2xl border border-[#DFD0B8] bg-white p-2 shadow-xs focus-within:border-[#C68B22] focus-within:ring-2 focus-within:ring-[#C68B22]/20">
                   <textarea
                     rows={2}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Posez une question en français sur un Acte uniforme OHADA ou le Code du travail togolais…"
-                    className="max-h-36 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="max-h-36 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-[#261409] placeholder:text-[#8C735B] focus:outline-none"
                     disabled={isLoading}
                   />
                   <button
                     type="submit"
                     disabled={isLoading || input.trim().length < 3}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C68B22] to-[#9E6A11] px-4 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:from-[#D5C7B2] disabled:to-[#D5C7B2] disabled:text-[#8C735B]"
                   >
                     {isLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -780,20 +775,20 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
                     <span className="hidden sm:inline">Rechercher</span>
                   </button>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7A614B]">
                   <span>
                     {quota
                       ? `${quota.planName} · ${quota.remaining}/${quota.dailyLimit} question(s) restante(s) aujourd'hui`
                       : "Baolex · OHADA & Droit togolais"}
                   </span>
                   <div className="flex items-center gap-3">
-                    <Link href="/tarifs" className="hover:text-slate-700 hover:underline">
+                    <Link href="/tarifs" className="hover:text-[#261409] hover:underline">
                       Tarifs
                     </Link>
-                    <Link href="/a-propos" className="hover:text-slate-700 hover:underline">
+                    <Link href="/a-propos" className="hover:text-[#261409] hover:underline">
                       À propos
                     </Link>
-                    <Link href="/mentions-legales" className="hover:text-slate-700 hover:underline">
+                    <Link href="/mentions-legales" className="hover:text-[#261409] hover:underline">
                       CGU &amp; Confidentialité
                     </Link>
                   </div>
@@ -816,12 +811,12 @@ export function LegalChatApp({ initialQuery }: { initialQuery?: string }) {
 
       {/* Tiroir mobile sources */}
       {mobileSourcesOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 lg:hidden">
-          <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-xl">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#261409]/45 lg:hidden">
+          <div className="relative flex h-full w-full max-w-md flex-col bg-[#FCF9F4] shadow-xl">
             <button
               type="button"
               onClick={() => setMobileSourcesOpen(false)}
-              className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-[#7A614B] hover:bg-[#F5EEE2]"
               aria-label="Fermer le panneau des sources"
             >
               <X className="h-4 w-4" />
