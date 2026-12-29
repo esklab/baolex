@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin, requireCorpusEditor } from "@/lib/admin-auth";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ documentId: string }> }
 ) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCorpusEditor(request);
   if (!auth.ok) return auth.response;
 
   const { documentId } = await context.params;

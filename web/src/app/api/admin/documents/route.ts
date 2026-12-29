@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireCorpusEditor } from "@/lib/admin-auth";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -7,10 +7,10 @@ export const runtime = "nodejs";
 /**
  * GET /api/admin/documents
  * Retourne l'inventaire des textes juridiques actuellement indexés dans Supabase.
- * Protégé par vérification stricte `app_metadata.role === "admin"`.
+ * Accessible aux administrateurs et juristes habilités (`app_metadata.role`).
  */
 export async function GET(request: Request) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCorpusEditor(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       adminEmail: auth.admin.email,
+      userRole: auth.admin.role,
       documents: data ?? [],
     });
   } catch (err) {

@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireCorpusEditor } from "@/lib/admin-auth";
+import { extractUploadPages } from "@/lib/extract-upload";
 import { embedLegalDocuments } from "@/lib/gemini";
 import {
   chunkLegalDocument,
   slugify,
   type ChunkedArticleDraft,
-  type RawPageInput,
 } from "@/lib/legal-chunker";
 import { getSupabaseAdminClient } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 Mo
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,6 +45,7 @@ const ingestSchema = z.object({
   isActive: z.boolean().default(true),
   isTestFixture: z.boolean().default(false),
   dryRun: z.boolean().default(false),
+  prepareOnly: z.boolean().default(false),
 
   // F15 — Fiche du Registre des sources (OBLIGATOIRE : l'import est bloqué si incomplète)
   originName: z
@@ -89,56 +88,6 @@ const ingestSchema = z.object({
     .regex(dateRegex, "F15 : la date de vérification (AAAA-MM-JJ) est obligatoire."),
   registerNotes: z.string().trim().max(1000).optional().or(z.literal("")),
 });
-
-async function extractPagesFromUpload(
-  file: File | null,
-  rawText: string
-): Promise<{ pages: RawPageInput[]; sourceFile: string }> {
-  if (file && file.size > 0) {
-    if (file.size > MAX_FILE_BYTES) {
-      throw new Error("Le fichier dépasse la limite autorisée de 15 Mo.");
-    }
-
-    const fileName = file.name.toLowerCase();
-    if (fileName.endsWith(".txt") || fileName.endsWith(".md")) {
-      const text = await file.text();
-      return { pages: [{ pageNumber: null, text }], sourceFile: file.name };
-    }
-
-    if (fileName.endsWith(".pdf")) {
-      const { extractText } = await import("unpdf");
-      const arrayBuffer = await file.arrayBuffer();
-      const result = await extractText(new Uint8Array(arrayBuffer), {
-        mergePages: false,
-      });
-
-      const pageTexts = Array.isArray(result.text)
-        ? result.text
-        : [String(result.text ?? "")];
-
-      return {
-        pages: pageTexts.map((text, idx) => ({
-          pageNumber: idx + 1,
-          text,
-        })),
-        sourceFile: file.name,
-      };
-    }
-
-    throw new Error("Format de fichier non supporté. Utilisez .pdf, .txt ou .md.");
-  }
-
-  if (rawText.trim().length > 0) {
-    return {
-      pages: [{ pageNumber: null, text: rawText }],
-      sourceFile: "saisie-admin.txt",
-    };
-  }
-
-  throw new Error(
-    "Veuillez importer un fichier (.pdf, .txt, .md) ou saisir le texte / résumé de référence."
-  );
-}
 
 /**
  * Mode F14 `link_only` : construit une fiche courte de renvoi externe (<= 300 car.)
@@ -230,7 +179,7 @@ function buildLinkOnlyPassage(
  * Bloque tout import sans fiche complète du registre des sources (`sources_register`).
  */
 export async function POST(request: Request) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCorpusEditor(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -256,6 +205,7 @@ export async function POST(request: Request) {
       isActive: String(form.get("isActive") ?? "true") === "true",
       isTestFixture: String(form.get("isTestFixture") ?? "false") === "true",
       dryRun: String(form.get("dryRun") ?? "false") === "true",
+      prepareOnly: String(form.get("prepareOnly") ?? "false") === "true",
 
       originName: String(form.get("originName") ?? ""),
       originUrl: String(form.get("originUrl") ?? ""),
@@ -284,7 +234,19 @@ export async function POST(request: Request) {
     }
 
     const meta = parsed.data;
-    const { pages, sourceFile } = await extractPagesFromUpload(file, rawText);
+    const extracted = await extractUploadPages(file, rawText);
+    const { pages, sourceFile } = extracted;
+
+    if (meta.accessMode !== "link_only" && extracted.isScannedPdf) {
+      return NextResponse.json(
+        {
+          error:
+            "Ce fichier PDF est un scan image (sans texte sélectionnable). Convertissez-le d'abord en texte/Word (.docx) ou passez-le à notre outil OCR avant l'import.",
+          isScannedPdf: true,
+        },
+        { status: 422 }
+      );
+    }
 
     let documentId: string;
     let totalArticles: number;
@@ -350,13 +312,10 @@ export async function POST(request: Request) {
       });
     }
 
-    // 1. Embeddings Gemini (`RETRIEVAL_DOCUMENT`, 768 dims normalisées)
-    const vectors = await embedLegalDocuments(chunks.map((c) => c.embeddingText));
-
     const supabaseAdmin = getSupabaseAdminClient();
     const shortTitle = (meta.shortTitle || meta.title).trim();
 
-    // 2. UPSERT dans `sources_documents`
+    // 1. UPSERT dans `sources_documents`
     const { error: docError } = await supabaseAdmin
       .from("sources_documents")
       .upsert(
@@ -388,7 +347,7 @@ export async function POST(request: Request) {
       throw new Error(`Erreur sources_documents : ${docError.message}`);
     }
 
-    // 3. UPSERT obligatoire dans `sources_register` (requis par le trigger DB F15)
+    // 2. UPSERT obligatoire dans `sources_register` (requis par le trigger DB F15)
     const { error: regError } = await supabaseAdmin
       .from("sources_register")
       .upsert(
@@ -412,11 +371,38 @@ export async function POST(request: Request) {
       throw new Error(`Erreur sources_register (F15) : ${regError.message}`);
     }
 
-    // 4. Nettoyer les anciens passages de ce document si le mode d'accès ou la version change
+    // 3. Nettoyer les anciens passages de ce document si le mode d'accès ou la version change
     await supabaseAdmin
       .from("legal_articles")
       .delete()
       .eq("document_id", documentId);
+
+    // Mode progressif anti-timeout Vercel : renvoie les passages prêts à être indexés par paquets via /api/admin/ingest-batch
+    if (meta.prepareOnly) {
+      return NextResponse.json({
+        mode: "prepared",
+        documentId,
+        accessMode: meta.accessMode,
+        originUrl: meta.originUrl,
+        totalArticles,
+        totalChunks: chunks.length,
+        warnings,
+        auditSummary: {
+          title: meta.title,
+          jurisdiction: meta.jurisdiction,
+          domain: meta.domain,
+          module: meta.module,
+          status: meta.status,
+          accessMode: meta.accessMode,
+          isActive: meta.isActive,
+          originName: meta.originName,
+        },
+        chunks,
+      });
+    }
+
+    // 4. Embeddings Gemini (`RETRIEVAL_DOCUMENT`, 768 dims normalisées)
+    const vectors = await embedLegalDocuments(chunks.map((c) => c.embeddingText));
 
     // 5. Insérer les nouveaux passages vectorisés par lots
     const rows = chunks.map((c, idx) => ({

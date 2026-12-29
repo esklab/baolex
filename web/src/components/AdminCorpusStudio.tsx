@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   ClipboardList,
   Database,
@@ -15,8 +16,11 @@ import {
   Loader2,
   Lock,
   LogOut,
+  MessageSquareText,
   Power,
   ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -32,6 +36,8 @@ import {
 } from "@/lib/types";
 import { BaolexBrand, BaolexHeroLogo } from "./BaolexBrand";
 import { JurisdictionBadge } from "./JurisdictionBadge";
+import { JuristGuidedWizard } from "./JuristGuidedWizard";
+import { JuristTestAndReview } from "./JuristTestAndReview";
 
 interface IndexedDocumentSummary {
   document_id: string;
@@ -111,7 +117,13 @@ export function AdminCorpusStudio() {
   const [authLoading, setAuthLoading] = useState(true);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<"admin" | "juriste" | "reviewer">("admin");
   const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<
+    "guided" | "test" | "library" | "advanced"
+  >("guided");
+  const [sandboxInitialQuestion, setSandboxInitialQuestion] = useState("");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -200,6 +212,9 @@ export function AdminCorpusStudio() {
 
       setAccessToken(token);
       setAdminEmail(docsData.adminEmail ?? null);
+      if (docsData.userRole) {
+        setUserRole(docsData.userRole);
+      }
       if (docsData.adminEmail && !verifiedBy) {
         setVerifiedBy(docsData.adminEmail);
       }
@@ -208,6 +223,8 @@ export function AdminCorpusStudio() {
       if (auditRes.ok) {
         const auditData = await auditRes.json();
         setAuditLogs(auditData.logs ?? []);
+      } else {
+        setAuditLogs([]);
       }
     } catch (err) {
       setAccessDeniedMsg(
@@ -482,12 +499,12 @@ export function AdminCorpusStudio() {
           </div>
 
           <h1 className="mt-5 font-serif text-xl font-bold text-[#261409]">
-            Baolex Admin — Registre &amp; Corpus
+            Espace Juriste &amp; Administration Baolex
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-            Accès strictement réservé aux administrateurs habilités à remplir le
-            registre des sources (F15), importer les textes officiels et piloter
-            les modules actifs (F17).
+          <p className="mt-1.5 text-xs leading-relaxed text-[#7A614B]">
+            Accès réservé aux fondateurs et juristes habilités pour déposer des
+            textes officiels (PDF / Word), vérifier le registre des sources et
+            corriger les réponses de l&apos;IA.
           </p>
 
           {accessDeniedMsg && (
@@ -576,6 +593,9 @@ export function AdminCorpusStudio() {
     .filter((d) => d.is_active)
     .reduce((sum, d) => sum + Number(d.article_count), 0);
 
+  const roleLabel =
+    userRole === "admin" ? "Administrateur" : "Juriste relecteur";
+
   return (
     <div className="min-h-screen bg-[#F5EEE2]">
       <header className="border-b border-[#E5D8C3] bg-[#FCF9F4] px-4 py-3 sm:px-6">
@@ -584,7 +604,7 @@ export function AdminCorpusStudio() {
             <BaolexBrand
               href="/"
               size="sm"
-              subtitle={`Admin · ${adminEmail ?? ""} · ${documents.length} document(s) · ${activePassagesCount} passage(s) actif(s)`}
+              subtitle={`${roleLabel} · ${adminEmail ?? ""} · ${documents.length} texte(s) · ${activePassagesCount} passage(s) actif(s)`}
             />
           </div>
 
@@ -609,6 +629,77 @@ export function AdminCorpusStudio() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        {/* Barre de navigation simple en 3 onglets + mode expert discret */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5D8C3] bg-[#FCF9F4] p-2 shadow-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("guided")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                activeTab === "guided"
+                  ? "bg-[#261409] text-[#FCF9F4] shadow-xs"
+                  : "text-[#5C4330] hover:bg-[#F5EEE2]"
+              }`}
+            >
+              <Sparkles
+                className={`h-3.5 w-3.5 ${
+                  activeTab === "guided" ? "text-[#E6B852]" : "text-[#C68B22]"
+                }`}
+              />
+              1. Ajouter un texte (Guidé)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("test")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                activeTab === "test"
+                  ? "bg-[#261409] text-[#FCF9F4] shadow-xs"
+                  : "text-[#5C4330] hover:bg-[#F5EEE2]"
+              }`}
+            >
+              <MessageSquareText
+                className={`h-3.5 w-3.5 ${
+                  activeTab === "test" ? "text-[#E6B852]" : "text-[#C68B22]"
+                }`}
+              />
+              2. Tester &amp; Corriger l&apos;IA
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("library")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                activeTab === "library"
+                  ? "bg-[#261409] text-[#FCF9F4] shadow-xs"
+                  : "text-[#5C4330] hover:bg-[#F5EEE2]"
+              }`}
+            >
+              <BookOpen
+                className={`h-3.5 w-3.5 ${
+                  activeTab === "library" ? "text-[#E6B852]" : "text-[#C68B22]"
+                }`}
+              />
+              3. Bibliothèque ({documents.length})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setActiveTab((prev) => (prev === "advanced" ? "guided" : "advanced"))
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium transition-colors ${
+              activeTab === "advanced"
+                ? "border-[#C68B22] bg-[#FDF5E3] text-[#7C4F0D]"
+                : "border-[#E5D8C3] bg-white text-[#7A614B] hover:text-[#261409]"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            {activeTab === "advanced" ? "Revenir au Mode Guidé" : "Mode expert"}
+          </button>
+        </div>
+
         {feedback && (
           <div
             className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs ${
@@ -626,9 +717,39 @@ export function AdminCorpusStudio() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          {/* Colonne 1 : Formulaire d'import + Registre des sources F15 */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        {/* ONGLET 1 : ASSISTANT JURISTE GUIDÉ EN 3 ÉTAPES */}
+        {activeTab === "guided" && (
+          <JuristGuidedWizard
+            accessToken={accessToken}
+            userEmail={adminEmail ?? ""}
+            onIndexedSuccess={async () => {
+              await verifyAndLoadData(accessToken);
+            }}
+            onGoToTestTab={(suggestedQ) => {
+              if (suggestedQ) setSandboxInitialQuestion(suggestedQ);
+              setActiveTab("test");
+            }}
+          />
+        )}
+
+        {/* ONGLET 2 : TESTER & CORRIGER BAOLEX */}
+        {activeTab === "test" && (
+          <JuristTestAndReview
+            accessToken={accessToken}
+            initialQuestion={sandboxInitialQuestion}
+          />
+        )}
+
+        {/* ONGLETS 3 (BIBLIOTHÈQUE) & MODE EXPERT */}
+        {(activeTab === "library" || activeTab === "advanced") && (
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            activeTab === "advanced" ? "lg:grid-cols-[1.2fr_0.8fr]" : ""
+          }`}
+        >
+          {/* Colonne 1 : Formulaire expert d'import + Registre des sources F15 */}
+          {activeTab === "advanced" && (
+          <section className="rounded-2xl border border-[#E5D8C3] bg-white p-6 shadow-sm">
             <div className="flex items-center gap-2">
               <Upload className="h-4 w-4 text-emerald-700" />
               <h2 className="text-base font-semibold text-slate-900">
@@ -677,10 +798,10 @@ export function AdminCorpusStudio() {
                   <span className="mt-0.5 text-[11px] text-slate-500">
                     PDF texte, TXT ou Markdown · 15 Mo max
                   </span>
-                  <input
-                    type="file"
-                    accept=".pdf,.txt,.md"
-                    className="hidden"
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt,.md"
+                  className="hidden"
                     onChange={(e) => {
                       const picked = e.target.files?.[0] ?? null;
                       setFile(picked);
@@ -1148,10 +1269,11 @@ export function AdminCorpusStudio() {
               </div>
             )}
           </section>
+          )}
 
           {/* Colonne 2 : Inventaire F17 + Journal d'audit Section 14 */}
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#E5D8C3] bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Database className="h-4 w-4 text-emerald-700" />
@@ -1236,19 +1358,21 @@ export function AdminCorpusStudio() {
                             {doc.is_active ? "Actif" : "Inactif"}
                           </button>
 
-                          <button
-                            type="button"
-                            disabled={busyDocId === doc.document_id}
-                            onClick={() => void handleDeleteDocument(doc)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
-                            title="Supprimer définitivement"
-                          >
-                            {busyDocId === doc.document_id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-3.5 w-3.5" />
-                            )}
-                          </button>
+                          {userRole === "admin" && (
+                            <button
+                              type="button"
+                              disabled={busyDocId === doc.document_id}
+                              onClick={() => void handleDeleteDocument(doc)}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                              title="Supprimer définitivement (Administrateur)"
+                            >
+                              {busyDocId === doc.document_id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1269,34 +1393,35 @@ export function AdminCorpusStudio() {
               </div>
             </section>
 
-            {/* Journal d'audit administrateur (Section 14) */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            {/* Journal d'audit administrateur (Section 14 — réservé admin) */}
+            {userRole === "admin" && (
+            <section className="rounded-2xl border border-[#E5D8C3] bg-white p-6 shadow-sm">
               <div className="flex items-center gap-2">
-                <ClipboardList className="h-4 w-4 text-slate-700" />
-                <h2 className="text-sm font-semibold text-slate-900">
+                <ClipboardList className="h-4 w-4 text-[#8A5A10]" />
+                <h2 className="font-serif text-sm font-bold text-[#261409]">
                   Journal d&apos;audit administrateur
                 </h2>
               </div>
               <div className="mt-3 max-h-56 space-y-2 overflow-y-auto">
                 {auditLogs.length === 0 ? (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#8C735B]">
                     Aucune action enregistrée pour le moment.
                   </p>
                 ) : (
                   auditLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-[11px]"
+                      className="rounded-lg border border-[#EFE6D8] bg-[#FCF9F4] px-3 py-2 text-[11px]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-[#261409]">
                           {log.action}
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[#8C735B]">
                           {new Date(log.created_at).toLocaleString("fr-FR")}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-slate-600">
+                      <p className="mt-0.5 truncate text-[#5C4330]">
                         {log.actor_email} → <code>{log.target_id}</code>
                       </p>
                     </div>
@@ -1304,8 +1429,10 @@ export function AdminCorpusStudio() {
                 )}
               </div>
             </section>
+            )}
           </div>
         </div>
+        )}
       </main>
     </div>
   );

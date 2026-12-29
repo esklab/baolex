@@ -1,23 +1,25 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "./supabase";
 
+export type StaffRole = "admin" | "juriste" | "reviewer";
+
 export interface AuthenticatedAdmin {
   id: string;
   email: string;
+  role: StaffRole;
 }
 
 export type AdminAuthResult =
   | { ok: true; admin: AuthenticatedAdmin }
   | { ok: false; response: NextResponse };
 
-/**
- * Vérifie côté serveur qu'une requête `/api/admin/*` provient d'un utilisateur
- * authentifié via Supabase Auth possédant `app_metadata.role === "admin"`.
- *
- * SÉCURITÉ SUPABASE : on lit STRICTEMENT `app_metadata` (non modifiable par
- * l'utilisateur), JAMAIS `user_metadata` (modifiable côté client).
- */
-export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
+const CORPUS_EDITOR_ROLES: readonly StaffRole[] = ["admin", "juriste", "reviewer"];
+
+async function verifyStaffRole(
+  request: Request,
+  allowedRoles: readonly StaffRole[],
+  deniedMessage: string
+): Promise<AdminAuthResult> {
   const authHeader = request.headers.get("authorization") ?? "";
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
 
@@ -25,7 +27,7 @@ export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: "Authentification administrateur requise (jeton Bearer manquant)." },
+        { error: "Authentification requise (jeton Bearer manquant)." },
         { status: 401 }
       ),
     };
@@ -47,17 +49,12 @@ export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
       };
     }
 
-    const appRole = data.user.app_metadata?.role;
-    if (appRole !== "admin") {
+    // SÉCURITÉ SUPABASE : lecture stricte de `app_metadata.role` (jamais `user_metadata`)
+    const appRole = data.user.app_metadata?.role as StaffRole | undefined;
+    if (!appRole || !allowedRoles.includes(appRole)) {
       return {
         ok: false,
-        response: NextResponse.json(
-          {
-            error:
-              "Accès refusé : ce compte ne dispose pas du rôle administrateur (app_metadata.role = 'admin').",
-          },
-          { status: 403 }
-        ),
+        response: NextResponse.json({ error: deniedMessage }, { status: 403 }),
       };
     }
 
@@ -65,7 +62,8 @@ export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
       ok: true,
       admin: {
         id: data.user.id,
-        email: data.user.email ?? "admin",
+        email: data.user.email ?? appRole,
+        role: appRole,
       },
     };
   } catch (err) {
@@ -76,10 +74,36 @@ export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
           error:
             err instanceof Error
               ? err.message
-              : "Erreur de configuration de l'authentification administrateur.",
+              : "Erreur de configuration de l'authentification.",
         },
         { status: 503 }
       ),
     };
   }
+}
+
+/**
+ * Réservé strictement aux administrateurs (`app_metadata.role === "admin"`),
+ * par exemple pour supprimer définitivement un document ou consulter les logs complets.
+ */
+export async function requireAdmin(request: Request): Promise<AdminAuthResult> {
+  return verifyStaffRole(
+    request,
+    ["admin"],
+    "Accès réservé aux administrateurs Baolex (app_metadata.role = 'admin')."
+  );
+}
+
+/**
+ * Autorise les administrateurs ET les juristes relecteurs (`admin`, `juriste`, `reviewer`)
+ * à alimenter le corpus contrôlé, tester l'IA et corriger les retours qualité.
+ */
+export async function requireCorpusEditor(
+  request: Request
+): Promise<AdminAuthResult> {
+  return verifyStaffRole(
+    request,
+    CORPUS_EDITOR_ROLES,
+    "Accès refusé : ce compte ne dispose pas d'un rôle habilité (admin ou juriste)."
+  );
 }
