@@ -23,6 +23,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import {
@@ -34,6 +35,7 @@ import {
   type Jurisdiction,
   type LegalDomain,
 } from "@/lib/types";
+import { AdminUsersManager } from "./AdminUsersManager";
 import { BaolexBrand, BaolexHeroLogo } from "./BaolexBrand";
 import { JurisdictionBadge } from "./JurisdictionBadge";
 import { JuristGuidedWizard } from "./JuristGuidedWizard";
@@ -121,7 +123,7 @@ export function AdminCorpusStudio() {
   const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<
-    "guided" | "test" | "library" | "advanced"
+    "guided" | "test" | "library" | "users" | "advanced"
   >("guided");
   const [sandboxInitialQuestion, setSandboxInitialQuestion] = useState("");
 
@@ -682,6 +684,25 @@ export function AdminCorpusStudio() {
               />
               3. Bibliothèque ({documents.length})
             </button>
+
+            {userRole === "admin" && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("users")}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                  activeTab === "users"
+                    ? "bg-[#261409] text-[#FCF9F4] shadow-xs"
+                    : "text-[#5C4330] hover:bg-[#F5EEE2]"
+                }`}
+              >
+                <Users
+                  className={`h-3.5 w-3.5 ${
+                    activeTab === "users" ? "text-[#E6B852]" : "text-[#C68B22]"
+                  }`}
+                />
+                4. Comptes &amp; Rôles
+              </button>
+            )}
           </div>
 
           <button
@@ -738,6 +759,11 @@ export function AdminCorpusStudio() {
             accessToken={accessToken}
             initialQuestion={sandboxInitialQuestion}
           />
+        )}
+
+        {/* ONGLET 4 : COMPTES & RÔLES (ADMINISTRATEUR UNIQUEMENT — F12) */}
+        {activeTab === "users" && userRole === "admin" && (
+          <AdminUsersManager accessToken={accessToken} />
         )}
 
         {/* ONGLETS 3 (BIBLIOTHÈQUE) & MODE EXPERT */}
