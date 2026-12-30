@@ -36,8 +36,10 @@ export function BaolexMark({
       <img
         src="/brand/baolex-mark.png"
         alt="Emblème Baolex"
+        width={256}
+        height={256}
+        loading="eager"
         className="h-full w-full object-contain"
-        decoding="async"
       />
     </span>
   );
@@ -122,8 +124,10 @@ export function BaolexHeroLogo({ className = "h-28 sm:h-32" }: { className?: str
       <img
         src="/brand/baolex-logo.png"
         alt="Baolex — IA Juridique OHADA & Droit Togolais"
-        className={`w-auto object-contain ${className}`}
-        decoding="async"
+        width={480}
+        height={363}
+        loading="eager"
+        className={`aspect-[480/363] w-auto object-contain ${className}`}
       />
     </div>
   );
